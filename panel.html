@@ -49,7 +49,7 @@ form button{background:#344eb3;color:white;border:none}
 <section><div class="bar"><h2>群聊模拟器</h2><small>不会发送到 QQ</small></div>
 <div id="chat" aria-live="polite"></div>
 <div id="quick"></div>
-<form><select id="who" aria-label="模拟用户"><option>A</option><option>B</option><option>C</option></select><input id="msg" placeholder="输入 /help 查看指令" aria-label="消息" maxlength="1000" required autocomplete="off"><button>发送</button></form>
+<form><select id="who" aria-label="模拟用户"><option>A</option><option>B</option><option>C</option></select><input id="msg" placeholder="输入 /帮助 查看指令" aria-label="消息" maxlength="1000" required autocomplete="off"><button>发送</button></form>
 </section></div>
 <p style="margin-top:20px">真实调用次数从本次启动开始统计，刷新页面查看最新数据。</p></main>
 <script>
@@ -74,7 +74,7 @@ function render(s){
  $('list').replaceChildren()
  for(const p of s.plugins){
   const row=add($('list'),'div','','row'),info=add(row,'div','')
-  add(info,'code','/'+p.cmd);add(info,'p',p.description);add(info,'small','真实调用 '+p.calls+' 次')
+  add(info,'code','/'+p.cmd+(p.alias?'  /'+p.alias:''));add(info,'p',p.description);add(info,'small','真实调用 '+p.calls+' 次')
   const b=add(row,'button','','switch')
   b.setAttribute('role','switch');b.setAttribute('aria-label',p.cmd);b.setAttribute('aria-checked',p.enabled)
   b.onclick=()=>{b.disabled=true;api('toggle',{cmd:p.cmd,enabled:!p.enabled}).then(render).catch(e=>{b.disabled=false;fail(e)})}
@@ -87,7 +87,7 @@ async function send(text){
  add($('chat'),'div',r.reply||'无回复，请检查指令或插件开关。','msg')
  $('chat').scrollTop=$('chat').scrollHeight
 }
-for(const [label,text] of [['指令列表','/help'],['发起投票','/poll 新建 周末去哪儿？ | 海边 | 山里'],['投第 1 项','/poll 1'],['结束投票','/poll 结束']]){
+for(const [label,text] of [['指令列表','/help'],['发起投票','/投票 新建 周末去哪儿？ | 海边 | 山里'],['投第 1 项','/投票 1'],['结束投票','/投票 结束']]){
  add($('quick'),'button',label).onclick=()=>send(text).catch(fail)
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send($('msg').value).catch(fail);$('msg').value=''}

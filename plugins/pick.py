@@ -1,6 +1,7 @@
 from secrets import choice
 
 command = "pick"
+alias = "抽选"
 description = "随机选择 · /pick 火锅 拉面 披萨"
 
 

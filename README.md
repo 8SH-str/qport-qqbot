@@ -1,16 +1,20 @@
-# QPort
+# QPort · Python QQ 机器人框架与插件管理后台
 
-一个用 Python 标准库写的 QQ 机器人插件框架。用浏览器模拟三个人在群里投票，调试好指令后，再接入支持 OneBot v11 HTTP POST 快速操作的客户端。
+简体中文 · [English](README.en.md) · [下载 v0.1.0](https://github.com/8SH-str/qport-qqbot/releases/tag/v0.1.0) · [反馈问题](https://github.com/8SH-str/qport-qqbot/issues)
 
-A local-first OneBot v11 plugin runner with a browser playground, per-chat SQLite state and no third-party Python dependencies.
+用浏览器模拟一个 QQ 群，写好 Python 插件再接入 OneBot v11。QPort 内置中文指令、群投票和随机抽选，支持在 Web 管理后台开关插件。只用 Python 标准库，本地调试无需登录 QQ。
 
-![QPort 管理台与群聊投票示例](docs/console.png)
+A lightweight Python QQ bot framework for OneBot v11 with a web dashboard, an offline group chat simulator and SQLite storage.
+
+![中文 QQ 机器人管理后台和群聊投票模拟器](docs/console.png)
 
 ## 两分钟试用
 
-安装 Python 3.10 或更高版本。下载源码解压，进入项目目录，运行以下命令。Windows 也可以双击 `start.cmd`。
+安装 Python 3.10 或更高版本。[下载 ZIP](https://github.com/8SH-str/qport-qqbot/archive/refs/tags/v0.1.0.zip) 并解压，Windows 用户可以双击 `start.cmd`。也可以在终端运行以下命令。
 
 ```sh
+git clone https://github.com/8SH-str/qport-qqbot.git
+cd qport-qqbot
 python app.py
 ```
 
@@ -19,14 +23,18 @@ python app.py
 3. 切回 A 点击「结束投票」。禁用 poll 后，输入 `/help` 检查列表变化。
 4. 在终端按 Ctrl+C 停止。模拟投票保存在进程内，重启即清空。插件开关保存在磁盘，模拟和真实环境共用。
 
-| 指令 | 作用 |
-| --- | --- |
-| `/help` | 查看已启用的插件 |
-| `/pick 火锅 拉面 披萨` | 从至少两个选项中随机选一个 |
-| `/poll 新建 午饭吃什么 \| 火锅 \| 拉面` | 每个会话可发起一个投票，支持 2–8 个不同选项 |
-| `/poll 1` | 按编号投票，再次投票覆盖之前的选择 |
-| `/poll` | 查看票数 |
-| `/poll 结束` | 由发起人公布结果并结束 |
+## QQ 群机器人指令
+
+中文和英文指令共用同一份数据。手机输入法也可以直接输入 `／投票　新建　午饭吃什么｜火锅｜拉面`，然后发 `／投票 ２`。
+
+| 中文 | English | 作用 |
+| --- | --- | --- |
+| `/帮助` | `/help` | 查看已启用的插件 |
+| `/抽选 火锅 拉面` | `/pick A B` | 从两个或更多选项中随机选一个 |
+| `/投票 新建 午饭吃什么 ｜ 火锅 ｜ 拉面` | `/poll new Lunch ｜ A ｜ B` | 每个会话同时可进行一场投票，支持 2–8 个不同选项 |
+| `/投票 1` | `/poll 1` | 按编号投票，再次投票覆盖之前的选择 |
+| `/投票` | `/poll` | 查看票数 |
+| `/投票 结束` | `/poll end` | 由发起人公布结果并结束 |
 
 ## 接入 OneBot v11
 
@@ -48,10 +56,11 @@ python app.py
 
 ## 写一个插件
 
-新建 `plugins/count.py`，保存后重启。输入 `/count` 即可验证会话内的独立计数。
+新建 `plugins/count.py`，保存后重启。输入 `/计数` 或 `/count` 即可验证会话内的独立计数。
 
 ```python
 command = "count"
+alias = "计数"
 description = "记录本会话调用次数"
 
 
@@ -60,7 +69,7 @@ def handle(ctx, args):
     return f"这是第 {ctx.state['n']} 次调用"
 ```
 
-文件名不要以下划线开头。指令名以小写英文字母开头，可包含数字与下划线，最长 24 个字符。重复命令按文件名排序，先加载的生效。新增插件默认启用。
+文件名不要以下划线开头。指令名以小写英文字母开头，可包含数字与下划线，最长 24 个字符。可选的 alias 为 1–12 个常用汉字。重复命令或别名按文件名排序，先加载的生效。新增插件默认启用。
 
 - ctx.user 为发送者字符串，ctx.room 为会话标识，ctx.commands 包含启用指令和简介。args 为指令后的参数字符串。
 - ctx.state 是按会话和指令隔离的字典，请仅写入 JSON 可序列化数据。返回 1–2000 字符的非空文本。异常会回滚本次数据库修改，管理台刷新后可见异常类型。

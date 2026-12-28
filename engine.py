@@ -28,6 +28,7 @@ class Engine:
             CREATE TABLE IF NOT EXISTS seen(id TEXT PRIMARY KEY, ts INTEGER);
         """)
         self.plugins = {}
+        self.aliases = {}
         self.errors = {}
         self.counts = {}
         for path in sorted((folder or Path(__file__).with_name("plugins")).glob("*.py")):
@@ -42,6 +43,11 @@ class Engine:
                     raise ValueError("Invalid or duplicate command")
                 if not callable(mod.handle) or not isinstance(mod.description, str):
                     raise TypeError()
+                alias = getattr(mod, "alias", "")
+                if alias:
+                    if not re.fullmatch(r"[一-鿿]{1,12}", alias) or alias in self.aliases:
+                        raise ValueError("Invalid or duplicate Chinese alias")
+                    self.aliases[alias] = cmd
                 self.plugins[cmd] = mod
                 self.counts[cmd] = 0
             except Exception as exc:
@@ -59,17 +65,17 @@ class Engine:
 
     def status(self):
         with self.lock:
-            return dict(plugins=[dict(cmd=k, description=m.description,
+            return dict(plugins=[dict(cmd=k, alias=getattr(m, "alias", ""), description=m.description,
                                       enabled=bool(self.enabled[k]), calls=self.counts[k])
                                  for k, m in self.plugins.items()], errors=self.errors.copy())
 
     def run(self, text, user, room, event_id=None):
-        if not isinstance(text, str) or len(text) > 1000 or not text.startswith("/"):
+        if not isinstance(text, str) or len(text) > 1000 or not text.startswith(("/", "／")):
             return
         parts = text[1:].split(maxsplit=1)
         if not parts:
             return
-        cmd = parts[0].lower()
+        cmd = self.aliases.get(parts[0], parts[0].lower())
         with self.lock:
             if cmd not in self.plugins or not self.enabled[cmd]:
                 return
@@ -83,8 +89,12 @@ class Engine:
                             return
                     row = self.db.execute("SELECT data FROM storage WHERE room=? AND cmd=?",
                                           (room, cmd)).fetchone()
-                    ctx = Context(user, room, {k: m.description for k, m in self.plugins.items()
-                                               if self.enabled[k]}, json.loads(row[0]) if row else {})
+                    commands = {}
+                    for k, m in self.plugins.items():
+                        if self.enabled[k]:
+                            alias = getattr(m, "alias", "")
+                            commands[k] = (f"/{alias}  " if alias else "") + m.description
+                    ctx = Context(user, room, commands, json.loads(row[0]) if row else {})
                     reply = self.plugins[cmd].handle(ctx, parts[1].strip() if len(parts)>1 else "")
                     if not isinstance(reply, str) or not reply.strip() or len(reply)>2000:
                         raise ValueError()

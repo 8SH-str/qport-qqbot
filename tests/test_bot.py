@@ -20,6 +20,23 @@ class Commands(unittest.TestCase):
         self.bot = Engine()
         self.addCleanup(self.bot.db.close)
 
+    def test_chinese_aliases(self):
+        run = self.bot.run
+        self.assertIn("/投票", run("/帮助", "a", "g"))
+        self.assertIn(run("/抽选 甲 乙", "a", "g"), ["就选「甲」吧！", "就选「乙」吧！"])
+        run("／投票　新建　午餐｜面｜饭", "a", "g")
+        self.assertIn("饭 · 1 票", run("/投票 ２", "b", "g"))
+        self.assertIn("已结束", run("/poll end", "a", "g"))
+
+    def test_alias_toggle(self):
+        self.bot.toggle("poll", False)
+        self.assertNotIn("/投票", self.bot.run("/帮助", "a", "g"))
+        self.assertIsNone(self.bot.run("/投票 新建 A|B|C", "a", "g"))
+
+    def test_english_poll(self):
+        self.assertIn("Tea", self.bot.run("/poll new Drinks | Tea | Coffee", "a", "g"))
+        self.assertIn("已结束", self.bot.run("/投票 结束", "a", "g"))
+
     def test_poll(self):
         run = self.bot.run
         run("/poll 新建 今天 | 饭 | 面", "a", "group")

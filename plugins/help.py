@@ -1,4 +1,5 @@
 command = "help"
+alias = "帮助"
 description = "列出当前可用的指令"
 
 
