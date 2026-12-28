@@ -21,6 +21,9 @@ def handle(ctx, args):
     elif args == "结束":
         if ctx.user != p["owner"]:
             return "只有发起人可以结束投票。"
+    elif args.lower() in ("撤票", "undo"):
+        if p["votes"].pop(ctx.user, None) is None:
+            return "你还没有投票。"
     elif args:
         args = args.translate(str.maketrans("１２３４５６７８", "12345678"))
         if args not in map(str, range(1, len(p["options"])+1)):
@@ -34,5 +37,5 @@ def handle(ctx, args):
         lines.append("投票已结束")
         p.clear()
     else:
-        lines.append("/poll 1 投票或改票 · /poll 结束")
+        lines.append("/poll 1 投票或改票 · /poll 撤票 · /poll 结束")
     return "\n".join(lines)

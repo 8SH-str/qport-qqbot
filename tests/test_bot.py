@@ -20,6 +20,15 @@ class Commands(unittest.TestCase):
         self.bot = Engine()
         self.addCleanup(self.bot.db.close)
 
+    def test_undo_only_own_vote(self):
+        run = self.bot.run
+        run("/poll new lunch|A|B", "a", "g")
+        for voter in ("a", "b"):
+            run("/poll 1", voter, "g")
+        self.assertIn("A · 1 票", run("/投票 撤票", "b", "g"))
+        self.assertIn("还没有投票", run("/poll undo", "b", "g"))
+        self.assertIn("A · 0 票", run("/poll UNDO", "a", "g"))
+
     def test_chinese_aliases(self):
         run = self.bot.run
         self.assertIn("/投票", run("/帮助", "a", "g"))
