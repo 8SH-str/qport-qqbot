@@ -21,6 +21,11 @@ def handle(ctx, args):
     elif args == "结束":
         if ctx.user != p["owner"]:
             return "只有发起人可以结束投票。"
+    elif args.lower() in ("我的", "mine"):
+        number = p["votes"].get(ctx.user)
+        if number is None:
+            return "你还没有投票。"
+        return f"你的选择：{number}. {p['options'][number - 1]}"
     elif args.lower() in ("撤票", "undo"):
         if p["votes"].pop(ctx.user, None) is None:
             return "你还没有投票。"
