@@ -16,6 +16,14 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_multiword_pick(self):
+        run = self.bot.run
+        for sep in ("|", "｜"):
+            self.assertIn(run("/抽选 New York " + sep + " Hong Kong", "a", "g"),
+                          ["就选「New York」吧！", "就选「Hong Kong」吧！"])
+        self.assertIn("不能为空", run("/pick A||B", "a", "g"))
+        self.assertIn(run("/pick A B", "a", "g"), ["就选「A」吧！", "就选「B」吧！"])
+
     def setUp(self):
         self.bot = Engine()
         self.addCleanup(self.bot.db.close)
