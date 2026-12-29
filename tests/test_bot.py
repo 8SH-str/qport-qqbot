@@ -16,6 +16,18 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_my_vote_tracks_changes_and_respects_room_and_user(self):
+        run = self.bot.run
+        run("/poll new lunch|A|B", "a", "g")
+        run("/poll 1", "a", "g")
+        self.assertEqual(run("/投票 我的", "a", "g"), "你的选择：1. A")
+        self.assertIn("还没有投票", run("/poll mine", "b", "g"))
+        self.assertIn("没有投票", run("/poll mine", "a", "elsewhere"))
+        run("/poll 2", "a", "g")
+        self.assertEqual(run("/poll MINE", "a", "g"), "你的选择：2. B")
+        run("/poll undo", "a", "g")
+        self.assertIn("还没有投票", run("/投票 我的", "a", "g"))
+
     def test_multiword_pick(self):
         run = self.bot.run
         for sep in ("|", "｜"):
