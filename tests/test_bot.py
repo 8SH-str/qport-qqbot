@@ -66,6 +66,15 @@ class Commands(unittest.TestCase):
         self.assertIn("Tea", self.bot.run("/poll new Drinks | Tea | Coffee", "a", "g"))
         self.assertIn("已结束", self.bot.run("/投票 结束", "a", "g"))
 
+    def test_final_leaders(self):
+        run = self.bot.run
+        for ballot, expected in [([], "无人投票"), ([2], "最高票（1 票）：B"),
+                                 ([2, 1], "并列最高票（1 票）：A、B")]:
+            run("/poll new lunch|A|B|C", "owner", "g")
+            for i, vote in enumerate(ballot):
+                run(f"/poll {vote}", str(i), "g")
+            self.assertIn(expected, run("/poll end", "owner", "g").splitlines())
+
     def test_poll(self):
         run = self.bot.run
         run("/poll 新建 今天 | 饭 | 面", "a", "group")
