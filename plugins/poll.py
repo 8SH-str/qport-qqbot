@@ -35,10 +35,19 @@ def handle(ctx, args):
             return "请输入选项编号，例如 /poll 1"
         p["votes"][ctx.user] = int(args)
     lines = [p["title"]]
-    votes = list(p["votes"].values())
+    counts = [0] * len(p["options"])
+    for vote in p["votes"].values():
+        counts[vote - 1] += 1
     for i, item in enumerate(p["options"], 1):
-        lines.append(f"{i}. {item} · {votes.count(i)} 票")
+        lines.append(f"{i}. {item} · {counts[i - 1]} 票")
     if args == "结束":
+        peak = max(counts)
+        if peak:
+            leaders = [item for item, count in zip(p["options"], counts) if count == peak]
+            label = "并列最高票" if len(leaders) > 1 else "最高票"
+            lines.append(f"{label}（{peak} 票）：{'、'.join(leaders)}")
+        else:
+            lines.append("无人投票")
         lines.append("投票已结束")
         p.clear()
     else:
