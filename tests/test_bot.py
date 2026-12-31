@@ -28,6 +28,13 @@ class Commands(unittest.TestCase):
         run("/poll undo", "a", "g")
         self.assertIn("还没有投票", run("/投票 我的", "a", "g"))
 
+    def test_pick_pasted_lines(self):
+        run = self.bot.run
+        for sep in ("\n", "\r\n"):
+            self.assertIn(run("/抽选 New York" + sep + "  " + sep + "Hong Kong", "a", "g"),
+                          ["就选「New York」吧！", "就选「Hong Kong」吧！"])
+        self.assertIn("不能为空", run("/pick A|\n|B", "a", "g"))
+
     def test_multiword_pick(self):
         run = self.bot.run
         for sep in ("|", "｜"):
