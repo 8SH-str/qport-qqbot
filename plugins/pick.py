@@ -2,7 +2,7 @@ from secrets import choice
 
 command = "pick"
 alias = "抽选"
-description = "随机选择 · /pick 火锅 拉面 披萨"
+description = "随机选择（支持每行一个选项） · /pick 火锅 拉面 披萨"
 
 
 def handle(ctx, args):
@@ -11,6 +11,8 @@ def handle(ctx, args):
         items = [part.strip() for part in args.replace("｜", "|").split("|")]
         if not all(items):
             return "选项不能为空，请用 | 分隔完整选项。"
+    elif "\n" in args or "\r" in args:
+        items = [line.strip() for line in args.splitlines() if line.strip()]
     else:
         items = args.split()
     if len(items) < 2:
