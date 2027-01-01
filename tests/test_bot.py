@@ -16,6 +16,15 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_active_voter_count(self):
+        run = self.bot.run
+        self.assertIn("参与人数：0 人", run("/poll new Lunch|A|B", "a", "g"))
+        run("/poll 1", "a", "g")
+        self.assertIn("参与人数：1 人", run("/投票 2", "a", "g"))
+        self.assertIn("参与人数：2 人", run("/poll 1", "b", "g"))
+        run("/poll undo", "a", "g")
+        self.assertIn("参与人数：1 人", run("/poll end", "a", "g"))
+
     def test_my_vote_tracks_changes_and_respects_room_and_user(self):
         run = self.bot.run
         run("/poll new lunch|A|B", "a", "g")

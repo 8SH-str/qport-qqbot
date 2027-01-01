@@ -34,7 +34,7 @@ def handle(ctx, args):
         if args not in map(str, range(1, len(p["options"])+1)):
             return "请输入选项编号，例如 /poll 1"
         p["votes"][ctx.user] = int(args)
-    lines = [p["title"]]
+    lines = [p["title"], f"参与人数：{len(p['votes'])} 人"]
     counts = [0] * len(p["options"])
     for vote in p["votes"].values():
         counts[vote - 1] += 1
