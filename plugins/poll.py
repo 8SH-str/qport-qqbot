@@ -11,7 +11,9 @@ def handle(ctx, args):
     if len(words) == 2 and words[0].lower() in ("新建", "new"):
         if p:
             return "已有投票进行中，发起人可用 /poll 结束 关闭。"
-        title, *options = [x.strip() for x in words[1].replace("｜", "|").split("|")]
+        body = words[1].replace("｜", "|")
+        parts = body.split("|") if "|" in body else filter(str.strip, body.splitlines())
+        title, *options = [x.strip() for x in parts]
         if (not 2 <= len(options) <= 8 or len(set(options)) != len(options)
                 or not all(0 < len(x) <= 48 for x in [title, *options])):
             return "需要主题及 2–8 个不同选项，每项 1–48 字。\n" + description
