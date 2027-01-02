@@ -16,6 +16,13 @@ def event(**changes):
 
 
 class Commands(unittest.TestCase):
+    def test_multiline_poll(self):
+        run = self.bot.run
+        result = run("/poll new City\r\nNew York\r\n\r\nHong Kong", "a", "g")
+        self.assertIn("2. Hong Kong", result)
+        self.assertIn("1. New York · 1 票", run("/poll 1", "b", "g"))
+        self.assertIn("需要主题", run("/投票 新建 城市|北京||上海", "a", "other"))
+
     def test_active_voter_count(self):
         run = self.bot.run
         self.assertIn("参与人数：0 人", run("/poll new Lunch|A|B", "a", "g"))
